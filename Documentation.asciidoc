@@ -1,79 +1,115 @@
-= LAGRA Logger Library
+= LAGRA (Lightweight and Advanced Go Logger)
 
-LAGRA is a fast, easy, lightweight, and zero-allocation logger library for Go, designed to be superior to Zerolog. Instead of JSON, LAGRA uses TOML for its configuration.
+:Author: Your Name
+:Version: 1.0.0
 
-== Getting Started
+LAGRA is a lightweight and advanced logging library for Go that provides easy-to-use logging capabilities for your applications. It offers colorized console output, log file management, and customizable log levels.
 
-To use LAGRA, you first need to create an instance of the logger. This can be done using the `New()` function:
+== Features
+
+LAGRA offers the following features:
+
+* **Log Levels**: LAGRA supports different log levels, including INFO, WARN, and ERROR, allowing you to categorize and filter log messages.
+
+* **Colorized Output**: Log messages are colorized for easy recognition of log levels. INFO messages are green, WARN messages are yellow, and ERROR messages are red.
+
+* **Log File Management**: LAGRA can write log messages to a log file, helping you keep a record of application events and errors.
+
+* **Context-aware Logging**: LAGRA is context-aware, allowing you to pass a context and log messages associated with a specific context.
+
+== Installation
+
+You can install LAGRA using Go's package manager:
+
+[source,bash]
+----
+go get github.com/NervousGroove/LAGRA
+----
+
+== Usage
+
+To use LAGRA in your Go application, follow these steps:
+
+1. Import the LAGRA package into your code:
+
+[source,go]
+----
+import "github.com/NervousGroove/LAGRA"
+----
+
+2. Create a new LAGRA logger instance:
 
 [source,go]
 ----
 l := lagra.New()
 ----
 
-With an instance created, you can now use LAGRA to log messages. The type of log is defined in the `send` function. Here are some examples:
+3. Use the logger to log messages at different log levels:
 
-=== Logging an Informational Message
+* `l.Info(context, message)`: Log an informational message.
+* `l.Warn(context, message)`: Log a warning message.
+* `l.Error(context, message)`: Log an error message.
 
-[source,go]
-----
-l.send(lagra.Info)("Hello World")
-----
+4. Optionally, configure the logger to write log messages to a file using the `l.save()` method.
 
-This logs a normal informational message, which outputs "Hello World".
+5. Close the logger when it's no longer needed using the `l.Close()` method.
 
-=== Logging a Warning Message
+== Example
 
-[source,go]
-----
-l.send(lagra.Warn)("A warning example")
-----
-
-This logs a warning message.
-
-=== Logging an Error Message
+Here's an example of how to use LAGRA in your Go application:
 
 [source,go]
 ----
-l.send(lagra.Error)("Error example")
+package main
+
+import (
+    "context"
+    "github.com/NervousGroove/LAGRA"
+)
+
+func main() {
+    l := lagra.New()
+
+    // Log an informational message
+    err := l.Info(context.Background(), "This is an informational message")
+    if err != nil {
+        // Handle the error if needed
+    }
+
+    // Log a warning message
+    err = l.Warn(context.Background(), "This is a warning message")
+    if err != nil {
+        // Handle the error if needed
+    }
+
+    // Log an error message
+    err = l.Error(context.Background(), "This is an error message")
+    if err != nil {
+        // Handle the error if needed
+    }
+
+    // Optionally, save log messages to a file
+    err = l.save()
+    if err != nil {
+        // Handle the error if needed
+    }
+
+    // Close the logger when done
+    err = l.Close()
+    if err != nil {
+        // Handle the error if needed
+    }
+}
 ----
 
-This logs an error message.
+== License
 
-== TOML Compatibility
+LAGRA is licensed under the MIT License. See the [LICENSE](https://github.com/NervousGroove/LAGRA/blob/main/LICENSE) file for more details.
 
-In addition to strings, numbers (int, float), and bool, LAGRA is also compatible with TOML. Here's an example:
+== GitHub Repository
 
-[source,go]
-----
-l.send(lagra.Info)(`
-[output]
-name = "john"
-age = "21"
-lastname = "brownn"
-`)
-----
+Visit the [LAGRA GitHub repository](https://github.com/NervousGroove/LAGRA) for more information and updates.
 
-== Saving Logs
+== Feedback and Contributions
 
-Optionally, you can save the output to a file with the `.lagra` extension by calling the `save()` function. This will save the output to a file named `log.lagra` in the current directory.
-
-[source,go]
-----
-l.save()
-----
-
-== Default Message Format
-
-By default, LAGRA prepends each message with the current time (hour, second, minute, millisecond) and date in the format "16:30.20.9 - 09/09/2008".
-
-== Closing the Logger
-
-To close the logger and release any resources it's using, call the `Close()` function:
-
-[source,go]
-----
-l.Close()
-----
-
-This is a basic overview of how to use the LAGRA logger library. For more detailed information, refer to the source code and comments within.
+We welcome your feedback and contributions to LAGRA. If you encounter issues or have suggestions for improvements, please open an issue on the GitHub repository.
