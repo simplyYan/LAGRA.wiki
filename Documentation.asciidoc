@@ -1,6 +1,6 @@
 = LAGRA - Lightweight and Advanced Go Logger with TOML Configuration Support
 
-image::lagra-logo.png[LAGRA Logo,100,100]
+image::lagra.png[LAGRA Logo,100,100]
 
 LAGRA is a Go (Golang) logging library designed to be lightweight, efficient, and highly customizable. It provides advanced logging capabilities with the ability to configure logging behavior using TOML configuration files.
 
