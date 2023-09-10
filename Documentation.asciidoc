@@ -1,62 +1,33 @@
-= LAGRA (Lightweight and Advanced Go Logger)
+= LAGRA - Lightweight and Advanced Go Logger with TOML Configuration Support
 
-:Author: SwankyNoob (Wesley Yan Soares Brehmer)
-:Version: 1.0.4
+image::lagra-logo.png[LAGRA Logo,100,100]
 
-LAGRA is a lightweight and advanced logging library for Go that provides easy-to-use logging capabilities for your applications. It offers colorized console output, log file management, and customizable log levels.
+LAGRA is a Go (Golang) logging library designed to be lightweight, efficient, and highly customizable. It provides advanced logging capabilities with the ability to configure logging behavior using TOML configuration files.
 
 == Features
 
-LAGRA offers the following features:
+- Customizable Logging Levels: LAGRA supports three logging levels: INFO, WARN, and ERROR. You can configure the logging level to control the verbosity of your logs.
 
-* **Log Levels**: LAGRA supports different log levels, including INFO, WARN, and ERROR, allowing you to categorize and filter log messages.
+- Colored Output: LAGRA provides colored output in the terminal to easily distinguish between log levels.
 
-* **Colorized Output**: Log messages are colorized for easy recognition of log levels. INFO messages are green, WARN messages are yellow, and ERROR messages are red.
+- Log to File: You can configure LAGRA to log messages to a file of your choice.
 
-* **Log File Management**: LAGRA can write log messages to a log file, helping you keep a record of application events and errors.
-
-* **Context-aware Logging**: LAGRA is context-aware, allowing you to pass a context and log messages associated with a specific context.
+- TOML Configuration: LAGRA supports configuration through TOML files, allowing you to change settings without modifying your code.
 
 == Installation
 
-You can install LAGRA using Go's package manager:
+To install LAGRA, use the `go get` command:
 
-[source,bash]
+[source,sh]
 ----
 go get github.com/NervousGroove/LAGRA
 ----
 
 == Usage
 
-To use LAGRA in your Go application, follow these steps:
+=== Basic Logging
 
-1. Import the LAGRA package into your code:
-
-[source,go]
-----
-import "github.com/NervousGroove/LAGRA"
-----
-
-2. Create a new LAGRA logger instance:
-
-[source,go]
-----
-l := lagra.New()
-----
-
-3. Use the logger to log messages at different log levels:
-
-* `l.Info(context, message)`: Log an informational message.
-* `l.Warn(context, message)`: Log a warning message.
-* `l.Error(context, message)`: Log an error message.
-
-4. Optionally, configure the logger to write log messages to a file using the `l.save()` method.
-
-5. Close the logger when it's no longer needed using the `l.Close()` method.
-
-== Example
-
-Here's an example of how to use LAGRA in your Go application:
+You can create a new LAGRA logger instance and start logging messages using the following code:
 
 [source,go]
 ----
@@ -68,143 +39,88 @@ import (
 )
 
 func main() {
-    l := lagra.New()
+    // Create a new LAGRA logger
+    logger := lagra.New("")
 
     // Log an informational message
-    err := l.Info(context.Background(), "This is an informational message")
-    if err != nil {
-        // Handle the error if needed
-    }
+    logger.Info(context.Background(), "This is an informational message")
 
     // Log a warning message
-    err = l.Warn(context.Background(), "This is a warning message")
-    if err != nil {
-        // Handle the error if needed
-    }
+    logger.Warn(context.Background(), "This is a warning message")
 
     // Log an error message
-    err = l.Error(context.Background(), "This is an error message")
-    if err != nil {
-        // Handle the error if needed
-    }
-
-    // Optionally, save log messages to a file
-    err = l.save()
-    if err != nil {
-        // Handle the error if needed
-    }
-
-    // Close the logger when done
-    err = l.Close()
-    if err != nil {
-        // Handle the error if needed
-    }
+    logger.Error(context.Background(), "This is an error message")
 }
 ----
 
-== 8. Configuring Log Output with TOML
+=== Configuration with TOML
 
-LAGRA allows you to configure log output using a TOML (Tom's Obvious, Minimal Language) configuration file. This feature provides flexibility in defining log output destinations, log levels, and other settings. Here's how to configure LAGRA to use TOML for log output:
+LAGRA supports configuration through TOML files. You can create a TOML configuration file to customize the logger's behavior.
 
-=== 8.1. Create a TOML Configuration File
-
-1. Create a TOML configuration file for your application. You can name the file, for example, `lagra-config.toml`. Here's an example of a basic configuration:
+Here's an example of a TOML configuration file:
 
 [source,toml]
 ----
 # lagra-config.toml
 
-[log]
-file = "app.log"
-level = "INFO"
+log_file = "app.log"
+log_level = "INFO"
 ----
 
-In this example, the `log` section specifies the log file name and the desired log level. You can customize these settings according to your application's requirements.
-
-=== 8.2. Parse the TOML Configuration
-
-2. In your Go code, import the necessary packages to parse TOML configuration files. You can use popular TOML parsing libraries like [github.com/pelletier/go-toml](https://pkg.go.dev/github.com/pelletier/go-toml).
+You can load this configuration in your Go code like this:
 
 [source,go]
 ----
+package main
+
 import (
     "github.com/NervousGroove/LAGRA"
-    "github.com/pelletier/go-toml"
 )
-----
 
-3. Parse the TOML configuration file using the TOML parsing library and extract the log-related settings. For example:
+func main() {
+    // Load configuration from a TOML file
+    tomlConfig := `
+        log_file = "app.log"
+        log_level = "INFO"
+    `
 
-[source,go]
-----
-func loadConfig() (*LAGRA.Lagra, error) {
-    var config struct {
-        Log struct {
-            File  string `toml:"file"`
-            Level string `toml:"level"`
-        } `toml:"log"`
+    logger, err := lagra.New(tomlConfig)
+    if err != nil {
+        // Handle error
     }
 
-    // Parse the TOML configuration file
-    if _, err := toml.DecodeFile("lagra-config.toml", &config); err != nil {
-        return nil, err
-    }
-
-    // Create a new LAGRA logger instance
-    l := LAGRA.New()
-
-    // Configure log settings based on the parsed TOML configuration
-    switch config.Log.Level {
-    case "INFO":
-        // Set log level to INFO
-        l.SetLevel(LAGRA.InfoLevel)
-    case "WARN":
-        // Set log level to WARN
-        l.SetLevel(LAGRA.WarnLevel)
-    case "ERROR":
-        // Set log level to ERROR
-        l.SetLevel(LAGRA.ErrorLevel)
-    default:
-        // Default log level (INFO)
-        l.SetLevel(LAGRA.InfoLevel)
-    }
-
-    // Configure log file if specified
-    if config.Log.File != "" {
-        l.SetLogFile(config.Log.File)
-    }
-
-    return l, nil
+    // Start logging with the configured logger
+    logger.Info(context.Background(), "This is an informational message")
 }
 ----
 
-4. Call the `loadConfig` function to load the TOML configuration and create a configured LAGRA logger instance.
+== Advanced Usage
+
+LAGRA provides additional features for more advanced use cases.
+
+=== Logging to a File
+
+You can specify a log file where LAGRA will write log messages. Use the `SetLogFile` method to configure the log file:
 
 [source,go]
 ----
-l, err := loadConfig()
-if err != nil {
-    // Handle the error if needed
-}
+logger.SetLogFile("app.log")
 ----
 
-Now you have a LAGRA logger instance configured based on the settings defined in the TOML configuration file. You can use this logger to log messages as usual, and they will follow the configured settings.
+=== Changing Log Levels
 
-=== 8.3. Modify the TOML Configuration as Needed
+You can change the log level at runtime using the `SetLogLevel` method. This allows you to control the verbosity of your logs:
 
-You can modify the `lagra-config.toml` file to change log output destinations, log levels, and other settings without modifying your Go code. This makes it easy to manage your logging configuration separately from your application code.
+[source,go]
+----
+// Set log level to WARN
+logger.SetLogLevel("WARN")
+----
 
-With this TOML configuration feature, you can tailor LAGRA's log output to suit your application's specific requirements while maintaining flexibility and ease of use.
+== Conclusion
 
+LAGRA is a powerful and customizable logging library for Go. With support for TOML configuration and advanced logging features, it can meet the logging needs of a wide range of applications.
 
-== License
+For more information and examples, refer to the [LAGRA GitHub repository](https://github.com/NervousGroove/LAGRA).
 
-LAGRA is licensed under the MIT License. See the [LICENSE](https://github.com/NervousGroove/LAGRA/blob/main/LICENSE) file for more details.
-
-== GitHub Repository
-
-Visit the [LAGRA GitHub repository](https://github.com/NervousGroove/LAGRA) for more information and updates.
-
-== Feedback and Contributions
-
-We welcome your feedback and contributions to LAGRA. If you encounter issues or have suggestions for improvements, please open an issue on the GitHub repository.
+Give LAGRA a try and enhance your Go applications with efficient and flexible logging!
