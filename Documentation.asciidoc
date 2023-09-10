@@ -1,7 +1,7 @@
 = LAGRA (Lightweight and Advanced Go Logger)
 
-:Author: Your Name
-:Version: 1.0.0
+:Author: SwankyNoob (Wesley Yan Soares Brehmer)
+:Version: 1.0.4
 
 LAGRA is a lightweight and advanced logging library for Go that provides easy-to-use logging capabilities for your applications. It offers colorized console output, log file management, and customizable log levels.
 
