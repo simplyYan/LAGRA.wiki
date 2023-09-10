@@ -1,0 +1,79 @@
+= LAGRA Logger Library
+
+LAGRA is a fast, easy, lightweight, and zero-allocation logger library for Go, designed to be superior to Zerolog. Instead of JSON, LAGRA uses TOML for its configuration.
+
+== Getting Started
+
+To use LAGRA, you first need to create an instance of the logger. This can be done using the `New()` function:
+
+[source,go]
+----
+l := lagra.New()
+----
+
+With an instance created, you can now use LAGRA to log messages. The type of log is defined in the `send` function. Here are some examples:
+
+=== Logging an Informational Message
+
+[source,go]
+----
+l.send(lagra.Info)("Hello World")
+----
+
+This logs a normal informational message, which outputs "Hello World".
+
+=== Logging a Warning Message
+
+[source,go]
+----
+l.send(lagra.Warn)("A warning example")
+----
+
+This logs a warning message.
+
+=== Logging an Error Message
+
+[source,go]
+----
+l.send(lagra.Error)("Error example")
+----
+
+This logs an error message.
+
+== TOML Compatibility
+
+In addition to strings, numbers (int, float), and bool, LAGRA is also compatible with TOML. Here's an example:
+
+[source,go]
+----
+l.send(lagra.Info)(`
+[output]
+name = "john"
+age = "21"
+lastname = "brownn"
+`)
+----
+
+== Saving Logs
+
+Optionally, you can save the output to a file with the `.lagra` extension by calling the `save()` function. This will save the output to a file named `log.lagra` in the current directory.
+
+[source,go]
+----
+l.save()
+----
+
+== Default Message Format
+
+By default, LAGRA prepends each message with the current time (hour, second, minute, millisecond) and date in the format "16:30.20.9 - 09/09/2008".
+
+== Closing the Logger
+
+To close the logger and release any resources it's using, call the `Close()` function:
+
+[source,go]
+----
+l.Close()
+----
+
+This is a basic overview of how to use the LAGRA logger library. For more detailed information, refer to the source code and comments within.
