@@ -8,7 +8,7 @@ To use LAGRA in your Go project, you can install it using the `go get` command:
 
 [source,shell]
 ----
-go get github.com/NervousGroove/LAGRA
+go get github.com/simplyYan/LAGRA
 ----
 
 == Usage
@@ -22,7 +22,7 @@ package main
 import (
     "context"
     "fmt"
-    "github.com/NervousGroove/LAGRA"
+    "github.com/simplyYan/LAGRA"
 )
 
 func main() {
