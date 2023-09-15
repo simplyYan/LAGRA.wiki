@@ -145,6 +145,28 @@ Parameters:
 logger.SetLogLevel("WARN")
 ----
 
+=== Handling errors more easily, efficiently and quickly with LAGRA
+[source,go]
+----
+er := lagrer.New() //Create a new LAGRER instance
+
+// An example of an operation that will return an error
+err := someOperation()
+er.n(err) //Nominate a new bug tracker
+
+// Another example of an operation that will return an error
+err = anotherOperation()
+er.n(err) //Nominate a new bug tracker
+
+if er.Handle() {
+    // Deal with mistakes somehow
+    for _, e := range errs.Errors() {
+        fmt.Println(e)
+    }
+}
+
+----
+
 == Conclusion
 
 LAGRA is a lightweight logger for Go that provides flexibility and simplicity in logging messages with different log levels. You can configure it using TOML files, and it supports both console and file-based logging. Feel free to use and adapt LAGRA for your specific logging needs.
