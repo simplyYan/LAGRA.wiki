@@ -167,6 +167,17 @@ if er.Handle() {
 
 ----
 
+=== Selecting strings
+[source,go]
+----
+    strselect := NewStrSelect()
+    data := "Hello ::World::"
+    strselect.SetStr("data", data)
+
+    selectdata := strselect.SelectStr("data", "::")
+    fmt.Println(selectdata) // print "world"
+----
+
 == Conclusion
 
 LAGRA is a lightweight logger for Go that provides flexibility and simplicity in logging messages with different log levels. You can configure it using TOML files, and it supports both console and file-based logging. Feel free to use and adapt LAGRA for your specific logging needs.
