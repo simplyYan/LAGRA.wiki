@@ -8,7 +8,7 @@ To use LAGRA in your Go project, you can install it using the `go get` command:
 
 [source,shell]
 ----
-go get github.com/simplyYan/LAGRA
+go get -u github.com/simplyYan/LAGRA
 ----
 
 == Usage
