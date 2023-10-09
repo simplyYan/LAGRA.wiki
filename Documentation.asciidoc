@@ -160,7 +160,7 @@ er.n(err) //Nominate a new bug tracker
 
 if er.Handle() {
     // Deal with mistakes somehow
-    for _, e := range errs.Errors() {
+    for _, e := range er.Errors() {
         fmt.Println(e)
     }
 }
