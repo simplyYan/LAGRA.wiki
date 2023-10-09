@@ -152,11 +152,11 @@ er := lagra.Tracker() //Create a new LAGRER instance
 
 // An example of an operation that will return an error
 err := someOperation()
-er.n(err) //Nominate a new bug tracker
+er.N(err) //Nominate a new bug tracker
 
 // Another example of an operation that will return an error
 err = anotherOperation()
-er.n(err) //Nominate a new bug tracker
+er.N(err) //Nominate a new bug tracker
 
 if er.Handle() {
     // Deal with mistakes somehow
