@@ -148,7 +148,7 @@ logger.SetLogLevel("WARN")
 === Handling errors more easily, efficiently and quickly with LAGRA
 [source,go]
 ----
-er := lagrer.New() //Create a new LAGRER instance
+er := lagra.Tracker() //Create a new LAGRER instance
 
 // An example of an operation that will return an error
 err := someOperation()
