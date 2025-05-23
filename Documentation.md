@@ -1,213 +1,281 @@
-# LAGRA — Lightweight And Generic Robust Logger
+# 📄 **LAGRA Logger - Documentation**
 
-## Overview
-
-LAGRA is a simple, efficient, and dependency-free logging library written in Go. It provides thread-safe logging with support for multiple log levels, colored terminal output, buffered asynchronous file logging, and custom log file paths. Designed to be minimalistic yet powerful, LAGRA is compatible with Windows, Linux, and macOS terminals supporting ANSI escape codes.
+LAGRA is a **lightweight, fast, and extensible Go logging library** inspired by high-performance loggers like Zerolog. It supports **structured logging**, **colorized output**, **JSON**, **log levels**, **asynchronous logging**, **custom hooks**, and more.
 
 ---
 
-## Features
+## 🚀 **Features**
 
-* **Multiple log levels:** INFO, WARN, ERROR.
-* **Optional colored output:** configurable ANSI color output for terminal readability.
-* **Buffered asynchronous file logging:** logs are buffered and flushed periodically to avoid blocking.
-* **Thread-safe:** safe for concurrent use by multiple goroutines.
-* **Custom log file paths:** ability to specify different log files per message.
-* **No external dependencies:** uses only Go standard library.
-* **Cross-platform:** supports Windows (via ANSI), Linux, and macOS terminals.
-* **Graceful shutdown:** ensures logs are flushed on logger closure.
+✅ Minimal and fast
+✅ Log levels filtering (Info, Warn, Error)
+✅ Colorized terminal output (customizable)
+✅ JSON log formatting
+✅ Contextual fields in all logs
+✅ Custom timestamp format
+✅ Hooks for additional processing
+✅ Optional asynchronous logging
+✅ File logging support
 
 ---
 
-## Installation
+## 📦 **Installation**
 
-LAGRA is provided as a Go package. You can include it in your project by copying the source or managing it as a module:
+Since it's your own project, simply import it:
 
-```bash
-go get github.com/simplyYan/LAGRA
+```go
+import "path/to/lagra"
 ```
 
 ---
 
-## Usage
+## ⚙️ **Configuration**
 
-### Basic example
+All options are set through the `LagraConfig` struct:
+
+```go
+type LagraConfig struct {
+	LogFile       string            // Path to log file, "" for no file logging.
+	EnableColor   bool              // Colorize terminal output.
+	MinLevel      LogType           // Minimum log level to output.
+	ContextFields map[string]string // Key-value pairs to attach to all logs.
+	JSONFormat    bool              // Output logs in JSON.
+	TimeFormat    string            // Timestamp format using Go's time layout.
+	CustomColors  map[LogType]string// ANSI escape codes for custom colors.
+	Async         bool              // Enable asynchronous logging.
+}
+```
+
+---
+
+## ✅ **Log Levels**
+
+```go
+const (
+	Info  LogType = "INFO"
+	Warn  LogType = "WARN"
+	Error LogType = "ERROR"
+)
+```
+
+The logger will only output logs at or above the configured `MinLevel`.
+
+---
+
+## 🏗️ **Initialization**
+
+```go
+lagra, err := lagra.NewLagra(lagra.LagraConfig{
+	LogFile:       "app.log",
+	EnableColor:   true,
+	MinLevel:      lagra.Info,
+	ContextFields: map[string]string{"app": "LAGRA", "env": "production"},
+	JSONFormat:    false,
+	TimeFormat:    "2006-01-02 15:04:05",
+	Async:         true,
+})
+if err != nil {
+	log.Fatal(err)
+}
+```
+
+✅ If `Async` is `true`, logs are processed in a separate goroutine.
+✅ Use `Close()` to safely shut down the logger.
+
+---
+
+## 📤 **Logging**
+
+Use the provided methods for different log levels:
+
+```go
+lagra.Info("Application started")
+lagra.Warn("Cache miss")
+lagra.Error("Failed to connect to DB")
+```
+
+Each method automatically handles log formatting, colorization, context, and output.
+
+---
+
+## 🎨 **Color Customization**
+
+To override default colors:
+
+```go
+lagra.CustomColors: map[lagra.LogType]string{
+	lagra.Info:  "\033[34m", // Blue
+	lagra.Warn:  "\033[35m", // Magenta
+	lagra.Error: "\033[31m", // Red
+}
+```
+
+If `EnableColor` is false, output will be plain text.
+
+---
+
+## 🔗 **Hooks**
+
+Attach custom hooks to execute logic every time a log is emitted:
+
+```go
+lagra.AddHook(func(level lagra.LogType, msg string) {
+	// Example: send log to a remote service
+	fmt.Println("HOOK:", level, msg)
+})
+```
+
+Multiple hooks are supported and executed in the order they were added.
+
+---
+
+## 📝 **Output Formats**
+
+### **1. Plain Text (Default)**
+
+```
+2025-05-23 14:30:00 [INFO] Application started
+```
+
+With colors if `EnableColor = true`.
+
+---
+
+### **2. JSON Format**
+
+If `JSONFormat` is `true`, logs will look like:
+
+```json
+{
+  "time": "2025-05-23 14:30:00",
+  "level": "INFO",
+  "message": "Application started",
+  "app": "LAGRA",
+  "env": "production"
+}
+```
+
+✅ Useful for structured logging and log aggregation systems like ELK stack.
+
+---
+
+## ⏱️ **Custom Time Format**
+
+Use Go's `time.Format` layout:
+
+```go
+TimeFormat: "2006-01-02 15:04:05"
+```
+
+For ISO8601:
+
+```go
+TimeFormat: time.RFC3339
+```
+
+---
+
+## 📂 **File Logging**
+
+If `LogFile` is set, logs are also written to the specified file.
+
+Example:
+
+```go
+LogFile: "app.log"
+```
+
+✅ Supports concurrent writes in async mode.
+
+---
+
+## ⚡ **Asynchronous Logging**
+
+If `Async = true`:
+
+* Logs are pushed to a buffered channel.
+* Background goroutine processes and writes logs.
+* Improves performance in high-throughput systems.
+
+**Make sure to call:**
+
+```go
+lagra.Close()
+```
+
+To gracefully stop the goroutine and close files.
+
+---
+
+## ❌ **Closing the Logger**
+
+Always close LAGRA when shutting down your application:
+
+```go
+lagra.Close()
+```
+
+This ensures all buffered logs are flushed.
+
+---
+
+## ❓ **Example Usage**
 
 ```go
 package main
 
 import (
-	"log"
-
-	"github.com/simplyYan/LAGRA"
+	"fmt"
+	"lagra"
 )
 
 func main() {
-	// Initialize logger with file output and colored terminal output
-	logger, err := lagra.NewLagra(lagra.LagraConfig{
-		LogFile:    "application.log",
-		EnableColor: true,
+	logger, _ := lagra.NewLagra(lagra.LagraConfig{
+		LogFile:       "logfile.log",
+		EnableColor:   true,
+		MinLevel:      lagra.Info,
+		ContextFields: map[string]string{"service": "auth"},
+		JSONFormat:    false,
+		TimeFormat:    "2006-01-02 15:04:05",
+		Async:         true,
 	})
-	if err != nil {
-		log.Fatalf("Failed to create logger: %v", err)
-	}
-	defer logger.Close()
 
-	logger.Info("Application started successfully.")
-	logger.Warn("Disk space running low.")
-	logger.Error("Failed to connect to database.")
-}
-```
+	logger.AddHook(func(level lagra.LogType, msg string) {
+		fmt.Println("Custom Hook ->", level, msg)
+	})
 
-### Output
+	logger.Info("Server started")
+	logger.Warn("Memory usage high")
+	logger.Error("Server crashed")
 
-* Colored logs in the terminal (if enabled).
-* Plain logs appended to `application.log`.
-* Logs include timestamp with millisecond precision, log level, and message.
-
----
-
-## API Reference
-
-### Types
-
-```go
-type LogType string
-```
-
-Predefined log types:
-
-* `Info`  — informational messages
-* `Warn`  — warning messages
-* `Error` — error messages
-
----
-
-### Configuration
-
-```go
-type LagraConfig struct {
-	LogFile    string // Path to the log file
-	EnableColor bool   // Enable colored output in terminal (default false)
+	logger.Close()
 }
 ```
 
 ---
 
-### Main Logger struct
+## 🛠️ **How to Contribute**
 
-```go
-type Lagra struct { ... }
-```
-
-* Manages log buffering, file handle, and configuration.
-* Handles concurrency and periodic flushing.
+* Fork the repository
+* Add new features or improvements
+* Submit a pull request with description and examples
 
 ---
 
-### Functions
+## 🙋 **Support**
 
-#### `NewLagra(config LagraConfig) (*Lagra, error)`
-
-Creates a new logger instance.
-
-* Opens or creates the specified log file.
-* Starts a background goroutine to flush buffered logs every 10 seconds.
-* Returns error if file cannot be opened.
-
-#### `(*Lagra) Close()`
-
-Flushes remaining logs and closes the file handle. Call before application shutdown.
-
-#### `(*Lagra) Info(message string)`
-
-Logs an INFO-level message.
-
-#### `(*Lagra) Warn(message string)`
-
-Logs a WARN-level message.
-
-#### `(*Lagra) Error(message string)`
-
-Logs an ERROR-level message.
-
-#### `(*Lagra) InfoWithCustomFile(message, customLogPath string)`
-
-Logs INFO message to a custom log file path.
-
-#### `(*Lagra) WarnWithCustomFile(message, customLogPath string)`
-
-Logs WARN message to a custom log file path.
-
-#### `(*Lagra) ErrorWithCustomFile(message, customLogPath string)`
-
-Logs ERROR message to a custom log file path.
+For questions or suggestions, feel free to reach out or open an issue in your project's repository.
 
 ---
 
-## Internals
+## 🏁 **Summary**
 
-### Thread Safety
+LAGRA provides an **elegant balance** between simplicity and power:
 
-* Uses a `sync.Mutex` to protect access to the log buffer and file.
-* Uses `atomic` counter to limit buffered log size before flushing.
-
-### Buffered Logging
-
-* Logs are buffered in memory (slice of strings).
-* When buffer reaches 100 entries or every 10 seconds, it flushes to disk.
-* Buffered approach minimizes I/O overhead and improves performance.
-
-### Colored Terminal Output
-
-* Uses ANSI escape codes directly to color log messages:
-
-  * INFO: Green
-  * WARN: Yellow
-  * ERROR: Red
-* Color output is controlled by the `EnableColor` flag.
-* Colors are only printed to terminal; file output is plain text.
-
-### Cross-platform
-
-* ANSI escape codes are supported on Linux and macOS terminals natively.
-* On Windows, modern terminals support ANSI sequences (Windows 10+).
-* No external libraries required for color.
+✅ Structured logs
+✅ Fast performance
+✅ Highly configurable
+✅ Suitable for both CLI tools and web services
 
 ---
 
-## Example Output
-
-Terminal (with color enabled):
-
-```
-15:04.05.927 - 23/05/2025 - INFO  - Application started successfully.
-15:04.05.929 - 23/05/2025 - WARN  - Disk space running low.
-15:04.05.930 - 23/05/2025 - ERROR - Failed to connect to database.
-```
-
-Log file (`application.log`):
-
-```
-15:04.05.927 - 23/05/2025 - INFO  - Application started successfully.
-15:04.05.929 - 23/05/2025 - WARN  - Disk space running low.
-15:04.05.930 - 23/05/2025 - ERROR - Failed to connect to database.
-```
-
----
-
-## FAQ
-
-**Q: Can I disable colored output?**
-A: Yes, set `EnableColor: false` in the config.
-
-**Q: What happens if the log file cannot be opened?**
-A: `NewLagra` returns an error and the logger is not created.
-
-**Q: Is LAGRA safe for concurrent logging from multiple goroutines?**
-A: Yes, internal locking ensures safe concurrent access.
-
-**Q: Can I change the log file path after initialization?**
-A: No, the log file path is fixed at initialization. Use the custom file logging methods to log to other files.
-
----
+**Happy logging with LAGRA!** 🚀🖊️
