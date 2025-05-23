@@ -1,201 +1,215 @@
-# LAGRA - Lightweight Asynchronous Go Logger with TOML Configuration
+# LAGRA — Lightweight And Generic Robust Logger
 
-LAGRA is a simple and lightweight asynchronous logger for Go applications. It allows you to log messages with different log levels (`INFO`, `WARN`, `ERROR`) to the console and/or a log file. LAGRA also supports configuration via TOML files.
+## Overview
+
+LAGRA is a simple, efficient, and dependency-free logging library written in Go. It provides thread-safe logging with support for multiple log levels, colored terminal output, buffered asynchronous file logging, and custom log file paths. Designed to be minimalistic yet powerful, LAGRA is compatible with Windows, Linux, and macOS terminals supporting ANSI escape codes.
+
+---
+
+## Features
+
+* **Multiple log levels:** INFO, WARN, ERROR.
+* **Optional colored output:** configurable ANSI color output for terminal readability.
+* **Buffered asynchronous file logging:** logs are buffered and flushed periodically to avoid blocking.
+* **Thread-safe:** safe for concurrent use by multiple goroutines.
+* **Custom log file paths:** ability to specify different log files per message.
+* **No external dependencies:** uses only Go standard library.
+* **Cross-platform:** supports Windows (via ANSI), Linux, and macOS terminals.
+* **Graceful shutdown:** ensures logs are flushed on logger closure.
+
+---
 
 ## Installation
 
-To use LAGRA in your Go project, you can install it using the `go get` command:
+LAGRA is provided as a Go package. You can include it in your project by copying the source or managing it as a module:
 
-```sh
-go get -u github.com/simplyYan/LAGRA
+```bash
+go get github.com/simplyYan/LAGRA
 ```
+
+*(Adjust import paths according to your repository)*
+
+---
 
 ## Usage
 
-To use LAGRA, you need to create an instance of the logger using `lagra.New()`. You can optionally provide a TOML configuration to customize the logger's behavior.
+### Basic example
 
 ```go
 package main
 
 import (
-    "context"
-    "fmt"
-    "github.com/simplyYan/LAGRA"
+	"log"
+
+	"github.com/simplyYan/LAGRA"
 )
 
 func main() {
-    // Create a new LAGRA logger
-    logger, err := lagra.New(`
-        log_file = "app.log"
-        log_level = "INFO"
-    `)
-    if err != nil {
-        fmt.Println("Error creating logger:", err)
-        return
-    }
+	// Initialize logger with file output and colored terminal output
+	logger, err := lagra.NewLagra(lagra.LagraConfig{
+		LogFile:    "application.log",
+		EnableColor: true,
+	})
+	if err != nil {
+		log.Fatalf("Failed to create logger: %v", err)
+	}
+	defer logger.Close()
 
-    // Log an informational message
-    logger.Info(context.Background(), "This is an informational message")
-
-    // Log a warning message
-    logger.Warn(context.Background(), "This is a warning message")
-
-    // Log an error message
-    logger.Error(context.Background(), "This is an error message")
+	logger.Info("Application started successfully.")
+	logger.Warn("Disk space running low.")
+	logger.Error("Failed to connect to database.")
 }
 ```
 
-## Configuration
+### Output
 
-LAGRA can be configured using a TOML file. Here's an example TOML configuration:
+* Colored logs in the terminal (if enabled).
+* Plain logs appended to `application.log`.
+* Logs include timestamp with millisecond precision, log level, and message.
 
-```toml
-log_file = "app.log"
-log_level = "INFO"
-```
-
-You can customize the following configuration options:
-
-* **`log_file`**: Specifies the path to the log file. Leave it empty to disable logging to a file.
-* **`log_level`**: Sets the log level, which can be `"INFO"`, `"WARN"`, or `"ERROR"`.
+---
 
 ## API Reference
 
-### `New(tomlConfig string) (*Lagra, error)`
-
-Creates a new Lagra logger instance with optional TOML configuration.
-
-**Parameters**:
-
-* `tomlConfig`: A TOML-formatted string containing logger configuration.
-
-**Returns**:
-
-* A pointer to the Lagra logger instance.
-* An error if there was an issue parsing the TOML configuration.
+### Types
 
 ```go
-logger, err := lagra.New(`
-    log_file = "app.log"
-    log_level = "INFO"
-`)
+type LogType string
 ```
+
+Predefined log types:
+
+* `Info`  — informational messages
+* `Warn`  — warning messages
+* `Error` — error messages
 
 ---
 
-### `Info(ctx context.Context, message string, customLogPath ...string) error`
-
-Logs an informational message with an optional custom log file path.
-
-**Parameters**:
-
-* `ctx`: A `context.Context` instance.
-* `message`: The message to be logged.
-* `customLogPath`: An optional custom log file path. If provided, this path will override the configured log file path.
-
-**Returns**:
-
-* An error if there was an issue writing to the log file, or `nil` if successful.
+### Configuration
 
 ```go
-logger.Info(context.Background(), "This is an informational message")
-logger.Info(context.Background(), "This is a custom log message", "custom.log")
-```
-
----
-
-### `Warn(ctx context.Context, message string, customLogPath ...string) error`
-
-Logs a warning message with an optional custom log file path. Parameters and return value are the same as `Info()`.
-
-```go
-logger.Warn(context.Background(), "This is a warning message")
-logger.Warn(context.Background(), "This is a custom warning message", "custom.log")
-```
-
----
-
-### `Error(ctx context.Context, message string, customLogPath ...string) error`
-
-Logs an error message with an optional custom log file path. Parameters and return value are the same as `Info()`.
-
-```go
-logger.Error(context.Background(), "This is an error message")
-logger.Error(context.Background(), "This is a custom error message", "custom.log")
-```
-
----
-
-### `SetLogFile(filePath string)`
-
-Sets the log file path. This can be used to change the log file dynamically during runtime.
-
-**Parameters**:
-
-* `filePath`: The new log file path.
-
-```go
-logger.SetLogFile("new.log")
-```
-
----
-
-### `SetLogLevel(level string)`
-
-Sets the log level (`INFO`, `WARN`, `ERROR`).
-
-**Parameters**:
-
-* `level`: The log level to set. Can be `"INFO"`, `"WARN"`, or `"ERROR"`.
-
-```go
-logger.SetLogLevel("WARN")
-```
-
----
-
-## Error Tracking with LAGRA
-
-LAGRA provides a simple error tracker for handling multiple errors efficiently.
-
-```go
-er := lagra.Tracker() // Create a new LAGRA error tracker
-
-// An example of an operation that returns an error
-err := someOperation()
-er.N(err) // Nominate a new error
-
-// Another example of an operation that returns an error
-err = anotherOperation()
-er.N(err) // Nominate a new error
-
-if er.Handle() {
-    // Handle errors
-    for _, e := range er.Errors() {
-        fmt.Println(e)
-    }
+type LagraConfig struct {
+	LogFile    string // Path to the log file
+	EnableColor bool   // Enable colored output in terminal (default false)
 }
 ```
 
 ---
 
-## String Selector Utility
-
-LAGRA includes a simple utility to select substrings between delimiters.
+### Main Logger struct
 
 ```go
-strselect := lagra.NewStrSelect()
-data := "Hello ::World::"
-strselect.SetStr("data", data)
+type Lagra struct { ... }
+```
 
-selectdata := strselect.SelectStr("data", "::")
-fmt.Println(selectdata) // Output: "World"
+* Manages log buffering, file handle, and configuration.
+* Handles concurrency and periodic flushing.
+
+---
+
+### Functions
+
+#### `NewLagra(config LagraConfig) (*Lagra, error)`
+
+Creates a new logger instance.
+
+* Opens or creates the specified log file.
+* Starts a background goroutine to flush buffered logs every 10 seconds.
+* Returns error if file cannot be opened.
+
+#### `(*Lagra) Close()`
+
+Flushes remaining logs and closes the file handle. Call before application shutdown.
+
+#### `(*Lagra) Info(message string)`
+
+Logs an INFO-level message.
+
+#### `(*Lagra) Warn(message string)`
+
+Logs a WARN-level message.
+
+#### `(*Lagra) Error(message string)`
+
+Logs an ERROR-level message.
+
+#### `(*Lagra) InfoWithCustomFile(message, customLogPath string)`
+
+Logs INFO message to a custom log file path.
+
+#### `(*Lagra) WarnWithCustomFile(message, customLogPath string)`
+
+Logs WARN message to a custom log file path.
+
+#### `(*Lagra) ErrorWithCustomFile(message, customLogPath string)`
+
+Logs ERROR message to a custom log file path.
+
+---
+
+## Internals
+
+### Thread Safety
+
+* Uses a `sync.Mutex` to protect access to the log buffer and file.
+* Uses `atomic` counter to limit buffered log size before flushing.
+
+### Buffered Logging
+
+* Logs are buffered in memory (slice of strings).
+* When buffer reaches 100 entries or every 10 seconds, it flushes to disk.
+* Buffered approach minimizes I/O overhead and improves performance.
+
+### Colored Terminal Output
+
+* Uses ANSI escape codes directly to color log messages:
+
+  * INFO: Green
+  * WARN: Yellow
+  * ERROR: Red
+* Color output is controlled by the `EnableColor` flag.
+* Colors are only printed to terminal; file output is plain text.
+
+### Cross-platform
+
+* ANSI escape codes are supported on Linux and macOS terminals natively.
+* On Windows, modern terminals support ANSI sequences (Windows 10+).
+* No external libraries required for color.
+
+---
+
+## Example Output
+
+Terminal (with color enabled):
+
+```
+15:04.05.927 - 23/05/2025 - INFO  - Application started successfully.
+15:04.05.929 - 23/05/2025 - WARN  - Disk space running low.
+15:04.05.930 - 23/05/2025 - ERROR - Failed to connect to database.
+```
+
+Log file (`application.log`):
+
+```
+15:04.05.927 - 23/05/2025 - INFO  - Application started successfully.
+15:04.05.929 - 23/05/2025 - WARN  - Disk space running low.
+15:04.05.930 - 23/05/2025 - ERROR - Failed to connect to database.
 ```
 
 ---
 
-## Conclusion
+## FAQ
 
-LAGRA is a lightweight logger for Go that provides flexibility and simplicity in logging messages with different log levels. You can configure it using TOML files, and it supports both console and file-based logging. Additionally, it includes utilities for error tracking and string manipulation.
+**Q: Can I disable colored output?**
+A: Yes, set `EnableColor: false` in the config.
 
-Feel free to use and adapt LAGRA for your specific logging needs.
+**Q: What happens if the log file cannot be opened?**
+A: `NewLagra` returns an error and the logger is not created.
+
+**Q: Is LAGRA safe for concurrent logging from multiple goroutines?**
+A: Yes, internal locking ensures safe concurrent access.
+
+**Q: Can I change the log file path after initialization?**
+A: No, the log file path is fixed at initialization. Use the custom file logging methods to log to other files.
+
+---
