@@ -27,8 +27,6 @@ LAGRA is provided as a Go package. You can include it in your project by copying
 go get github.com/simplyYan/LAGRA
 ```
 
-*(Adjust import paths according to your repository)*
-
 ---
 
 ## Usage
