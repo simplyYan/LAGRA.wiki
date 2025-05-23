@@ -6,15 +6,15 @@ LAGRA is a **lightweight, fast, and extensible Go logging library** inspired by 
 
 ## 🚀 **Features**
 
-✅ Minimal and fast
-✅ Log levels filtering (Info, Warn, Error)
-✅ Colorized terminal output (customizable)
-✅ JSON log formatting
-✅ Contextual fields in all logs
-✅ Custom timestamp format
-✅ Hooks for additional processing
-✅ Optional asynchronous logging
-✅ File logging support
+✅ Minimal and fast <br>
+✅ Log levels filtering (Info, Warn, Error) <br>
+✅ Colorized terminal output (customizable) <br>
+✅ JSON log formatting <br>
+✅ Contextual fields in all logs <br>
+✅ Custom timestamp format <br>
+✅ Hooks for additional processing <br>
+✅ Optional asynchronous logging <br>
+✅ File logging support <br>
 
 ---
 
