@@ -23,7 +23,7 @@ LAGRA is a **lightweight, fast, and extensible Go logging library** inspired by 
 Since it's your own project, simply import it:
 
 ```go
-import "path/to/lagra"
+import "github.com/simplyYan/LAGRA"
 ```
 
 ---
@@ -225,7 +225,7 @@ package main
 
 import (
 	"fmt"
-	"lagra"
+	"github.com/simplyYan/LAGRA"
 )
 
 func main() {
